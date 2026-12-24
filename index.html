@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Happy birthday Jelena</title>
-<meta name="claude:search" content="An interactive birthday card set at a theatre. Knock on the stage door, then tap a brick wall down one brick at a time while each brick plays the next note of Happy Birthday. Velvet curtains open on a ticket for a night out at a musical, which turns over to a family message. Also known as a birthday surprise, gift reveal or e-card.">
+<meta name="claude:search" content="An interactive birthday card set at a theatre. Knock on the stage door, then fly a star through gaps in brick walls in a short skippable game, like Flappy Bird, while Happy Birthday plays. Velvet curtains open on a ticket for a night out at a musical, which turns over to a family message and can be emailed. Also known as a birthday surprise, gift reveal or e-card.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#7d1231">
@@ -48,17 +48,18 @@ section{position:fixed;inset:0;overflow:hidden}
 .dots i{width:13px;height:13px;border-radius:50%;border:2px solid var(--bulb)}
 .dots .on{background:var(--bulb)}
 
-/* 2. wall */
-#wall{z-index:2;display:flex;flex-direction:column}
-#bricks{flex:1;display:grid;grid-template-rows:repeat(7,minmax(0,1fr))}
-.row{display:grid;grid-template-columns:repeat(3,2fr)}
-.row.h{grid-template-columns:1fr 2fr 2fr 1fr}
-.brick{border:3px solid var(--mortar);background:var(--c);box-shadow:inset 0 5px 0 #ffffff26,inset 0 -7px 0 #0000002e;font:400 clamp(21px,6.4vw,42px)/1 "Gochi Hand",cursive;color:#fff}
-.brick:hover{filter:brightness(1.08)}
-.brick.gone{pointer-events:none;visibility:hidden}
-.bar{position:relative;background:var(--deep);padding:12px 16px max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:10px 18px;flex-wrap:wrap;text-align:center;transition:transform .5s}
-#lyric{flex:1 1 200px;font-size:20px;font-weight:600;min-height:30px}
-#wall.done{pointer-events:none}#wall.done .bar{transform:translateY(110%)}
+/* 2. game */
+#game{z-index:2;display:flex;flex-direction:column;background:#0f7c7c;transition:opacity .5s}
+#game.done{opacity:0;pointer-events:none}
+#play{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#play:focus-visible{outline-offset:-6px}
+#g{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+#got{position:absolute;top:max(14px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;gap:7px}
+#got i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:400 21px/1 Limelight,Georgia,serif;color:#ffffff8c;background:#0a5556}
+#got .on{background:var(--bulb);color:var(--deep);transform:scale(1.1)}
+#tip{position:absolute;left:16px;right:16px;top:23%;font:400 clamp(25px,7vw,36px)/1.15 Limelight,Georgia,serif;text-align:center;text-wrap:balance;text-shadow:0 2px 0 #4c0820,0 0 8px #4c0820}
+#tip small{display:block;margin-top:8px;font:600 17px/1.4 Outfit,system-ui,sans-serif}
+.bar{background:var(--deep);padding:12px 16px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 
 /* 3. stage */
 #stage{background:radial-gradient(ellipse at 50% 42%,#d8476a,var(--wine) 58%,var(--deep))}
@@ -76,11 +77,20 @@ section{position:fixed;inset:0;overflow:hidden}
 .top{height:72%;display:flex;flex-direction:column;border-bottom:3px dashed var(--wine);padding-bottom:12px}
 .stub{height:28%;display:grid;grid-template-columns:1.15fr 1fr;align-content:center;gap:10px 12px;padding:0 24px;text-align:left;line-height:1.25}
 .stub small{display:block;font-size:14px}.stub strong{font-size:16px;font-weight:600}
-.back{transform:rotateY(180deg);background:var(--teal);color:#fff;padding:30px 28px;justify-content:center;gap:16px;font-size:18px}
+.back{transform:rotateY(180deg);background:var(--teal);color:#fff;padding:28px 24px;justify-content:center;gap:16px;font-size:18px}
 .back h2{padding:0;font-size:31px}
-.back .names{font:400 31px/1.15 "Gochi Hand",cursive}
+.back .names{display:block;border-top:2px solid #ffffff66;padding-top:16px}.names small{display:block;font-size:16px;margin-bottom:4px}.names b{display:block;font:400 clamp(27px,8.4vw,32px)/1.1 "Gochi Hand",cursive;white-space:nowrap}
 .acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+dialog{width:min(calc(100% - 32px),400px);max-height:calc(100% - 32px);overflow:auto;border:0;border-radius:20px;padding:24px;background:var(--blush);color:var(--deep)}
+dialog::backdrop{background:#2a0412cc}
+dialog h2{font-size:30px}dialog p{margin-top:8px}
+label{display:block;margin-top:14px;font-weight:600}
+input{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 14px;font:inherit;font-weight:400;color:var(--deep);background:#fff;border:2px solid var(--wine);border-radius:12px}
+input:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+dialog .acts{margin-top:18px}dialog .pill{background:var(--wine);color:#fff}dialog .line{background:none;color:var(--deep);border-color:var(--wine)}
+#c{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+@media(max-width:400px){.pill{padding:10px 15px;font-size:16px}.acts,.bar{gap:9px}}
+@media(max-width:350px){.show{padding-left:18px;padding-right:18px}.stub{padding:0 18px;gap:8px}.stub small{font-size:13px}.stub strong{font-size:14.5px}.face h2{font-size:33px}.back h2{font-size:27px}#sub{font-size:15px}.back{font-size:17px}#tip small{font-size:16px}.bar .pill{padding:10px 12px;font-size:15px}}
 @media(max-height:620px){.sign svg{height:62px}.sign h1{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
@@ -112,17 +122,28 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
       <span class="face back">
         <h2>Happy 45th birthday, Mum</h2>
         <span id="msg"></span>
-        <span class="names">Love, Ejas,<br>Amir &amp; Sofia</span>
+        <span class="names"><small>With all our love,</small><b>Ejas, Amir &amp; Sofia</b></span>
       </span>
     </button></div>
     <p id="hint">Tap the ticket to turn it over</p>
-    <div class="acts"><button class="pill" id="bow">Take a bow</button><button class="pill line" id="again">Play again</button></div>
+    <div class="acts"><button class="pill" id="mail">Email me my ticket</button><button class="pill line" id="again">Play again</button></div>
   </div>
 </section>
 
-<section id="wall" inert>
-  <div id="bricks"></div>
-  <div class="bar"><p id="lyric">Tap the bricks. They play a tune.</p><button class="pill" id="auto">Play it for me</button></div>
+<dialog id="post" aria-labelledby="ph">
+  <form id="form">
+    <h2 id="ph">Email me my ticket</h2>
+    <p>We’ll write the email for you. Your email app opens and you press send.</p>
+    <label for="who">Your name</label><input id="who" autocomplete="given-name" required value="Jelena">
+    <label for="to">Your email address</label><input id="to" type="email" autocomplete="email" required placeholder="you@example.com">
+    <p id="sent" role="status"></p>
+    <div class="acts"><button class="pill">Write my email</button><button class="pill line" type="button" id="copy">Copy the text</button><button class="pill line" type="button" id="shut">Close</button></div>
+  </form>
+</dialog>
+
+<section id="game" inert>
+  <button id="play" aria-label="Game. Tap, or press space, to fly the star through the gaps."><canvas id="g"></canvas><span id="got"></span><span id="tip"></span></button>
+  <div class="bar"><button class="pill" id="skip">Skip to my surprise</button><button class="pill line" id="mute" aria-pressed="false">Music off</button></div>
 </section>
 
 <section id="street">
@@ -146,19 +167,23 @@ $('stub').innerHTML=DETAILS.map(([a,b])=>`<span><small>${a}</small><strong>${b}<
 const front=`Jelena’s ticket: ${SHOW} ${ABOUT}. ${DETAILS.map(d=>d.join(': ')).join('. ')}. Tap to turn it over.`; $('flip').setAttribute('aria-label',front);
 
 // Sound
-let ac;
-const wake=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
-const tone=(f,d=.6,type='triangle',v=.3,at=0)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+let ac,bus,quiet=false;
+const wake=()=>{try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.connect(ac.destination)}if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
+const tone=(f,d=.6,type='triangle',v=.3,at=0)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(bus);o.start(t);o.stop(t+d)};
 const thud=()=>{tone(110,.16,'sine',.8);tone(190,.07,'square',.12)};
 const clap=()=>{if(!ac)return;const n=ac.sampleRate*3,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
   for(let k=0;k<420;k++){const s=Math.random()*(n-900)|0,a=.25*(1-s/n);for(let i=0;i<800;i++)d[s+i]+=(Math.random()*2-1)*a*Math.exp(-i/130)}
-  const s=ac.createBufferSource(),f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.6;s.buffer=b;s.connect(f).connect(ac.destination);s.start()};
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.6;s.buffer=b;s.connect(f).connect(bus);s.start()};
 
-// Happy Birthday: 25 notes for 25 bricks
+// Happy Birthday, looping quietly behind the game
 const N={G:392,A:440,B:493.88,C:523.25,D:587.33,E:659.25,F:698.46,H:783.99};
-const tune='GGAGCB'+'GGAGDC'+'GGHECBA'+'FFECDC';
-const beats=[.75,.25,1,1,1,2,.75,.25,1,1,1,2,.75,.25,1,1,1,1,2,.75,.25,1,1,1,2];
-const lines=[['Hap','py ','birth','day ','to ','you'],['Hap','py ','birth','day ','to ','you'],['Hap','py ','birth','day ','dear ','Mu','um'],['Hap','py ','birth','day ','to ','you!']];
+const tune='GGAGCB'+'GGAGDC'+'GGHECBA'+'FFECDC', bass={2:131,5:98,8:98,11:131,14:131,18:175,21:131,23:98,24:131};
+const beats=[.75,.25,1,1,1,2,.75,.25,1,1,1,2,.75,.25,1,1,1,1,2,.75,.25,1,1,1,3];
+let song=0;
+const sing=(i=0)=>{const d=beats[i]*.42;tone(N[tune[i]],d+.35,'triangle',.2);tone(N[tune[i]]*2,.3,'sine',.05);if(bass[i])tone(bass[i],.7,'sine',.22);song=setTimeout(()=>sing((i+1)%25),d*1000)};
+const hush=()=>{clearTimeout(song);song=0};
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume().catch(()=>{})});
+$('mute').onclick=()=>{quiet=!quiet;if(bus)bus.gain.value=quiet?0:1;$('mute').textContent=quiet?'Music on':'Music off'};
 
 // Door
 let knocks=0;
@@ -170,37 +195,100 @@ $('door').onclick=()=>{
   $('ask').textContent='Come in, superstar!';
   setTimeout(()=>{d.classList.remove('knock');d.classList.add('open')},300);
   setTimeout(()=>$('street').classList.add('in'),1000);
-  setTimeout(()=>{$('street').hidden=true;$('wall').inert=false},2200);
+  setTimeout(()=>{$('street').hidden=true;startGame()},2100);
 };
 
-// Wall
-const chalk={2:'Mum',5:'45',8:'Ejas',12:'Amir',15:'Sofia',19:'xxx',22:'Jelena'}, cols=['#b8443a','#c4523f','#a93a35','#bd4a45','#cb5d48'];
-let hit=0,timer;
-const build=()=>{let i=0;$('bricks').innerHTML=[4,3,4,3,4,3,4].map(n=>`<div class="row ${n>3?'h':''}">`+Array.from({length:n},()=>{const k=i++;return `<button class="brick" style="--c:${cols[k*7%5]}" aria-label="Brick ${k+1}${chalk[k]?', '+chalk[k]:''}">${chalk[k]||''}</button>`}).join('')+'</div>').join('')};
-const knock=b=>{
-  if(b.classList.contains('gone')||b.dataset.x)return; b.dataset.x=1;
-  const i=hit++; tone(N[tune[i]],.9);tone(N[tune[i]]*2,.4,'sine',.1);thud();
-  let l=0,p=i;while(p>=lines[l].length)p-=lines[l++].length;
-  $('lyric').textContent=lines[l].slice(0,p+1).join('');
-  const end=()=>b.classList.add('gone');
-  if(calm)end();else{b.style.zIndex=9;b.style.position='relative';const r=Math.random()*70-35;
-    b.animate([{transform:'none'},{transform:`translateY(-14px) scale(1.06) rotate(${r/6}deg)`,offset:.18},{transform:`translate(${r}px,110vh) rotate(${r*3}deg)`}],{duration:850,easing:'ease-in'}).onfinish=end;b.style.pointerEvents='none'}
-  if(hit===25)finish();
+// Game: fly the star through six walls, then smash the last one
+const WORD='JELENA', g=$('g'), k=g.getContext('2d');
+let W,H,u,mode='off',star,walls,big,rocks,count,bumps,t0,clock,wing;
+const size=()=>{const q=Math.min(devicePixelRatio||1,2);W=g.clientWidth;H=g.clientHeight;u=Math.min(H/560,1.35);g.width=W*q;g.height=H*q;k.setTransform(q,0,0,q,0,0)};
+const gap=()=>Math.min(H*.5,(205+bumps*22)*u), floor=()=>H-46*u;
+const tip=(a,b='')=>{$('tip').textContent=a;if(b){const e=document.createElement('small');e.textContent=b;$('tip').append(e)}};
+const place=x=>{walls=[];let last=.5;for(let i=count;i<6;i++){let m;do m=.3+Math.random()*.36;while(Math.abs(m-last)<.06||Math.abs(m-last)>.24);last=m;walls.push({x:x+(i-count)*285*u,m,ch:WORD[i]})}
+  big=x+(6-count)*285*u+40*u};
+const startGame=()=>{size();count=0;bumps=0;rocks=[];wing=0;clock=0;star={x:Math.min(W*.27,300),y:H*.5,v:0};place(star.x+400*u);mode='wait';
+  $('got').innerHTML=[...WORD].map(c=>`<i>${c}</i>`).join('');tip('Catch your name','Tap to fly the star through the gaps');
+  $('game').classList.remove('done');$('game').inert=false;$('play').focus({preventScroll:true});hush();sing();cancelAnimationFrame(t0);let then=performance.now();
+  const loop=now=>{const dt=Math.min((now-then)/1000,.034);then=now;step(dt);paint();if(mode!=='off')t0=requestAnimationFrame(loop)};t0=requestAnimationFrame(loop)};
+const flap=()=>{wake();if(mode==='wait'){mode='fly';tip('')}if(mode==='fly'){star.v=-345*u;wing=1;tone(330,.12,'sine',.12)}};
+$('play').onpointerdown=e=>{e.preventDefault();flap()};
+$('play').onkeydown=e=>{if([' ','Enter','ArrowUp'].includes(e.key)){e.preventDefault();if(!e.repeat)flap()}};
+$('play').onkeyup=e=>{if(e.key===' ')e.preventDefault()};
+const bump=()=>{bumps++;thud();mode='wait';star.y=H*.5;star.v=0;place(star.x+300*u);tip('So close!','Tap to carry on. You keep your letters.')};
+const step=dt=>{
+  clock+=dt;wing=Math.max(0,wing-dt*4);
+  for(const b of rocks){b.v+=1300*u*dt;b.x+=b.h*dt;b.y+=b.v*dt;b.a+=b.r*dt}
+  if(mode==='wait'){star.y=H*.5+Math.sin(clock*4)*7*u;return}
+  if(mode==='boom'){star.x+=520*u*dt;return}
+  if(mode!=='fly'&&mode!=='dash')return;
+  const go=(mode==='dash'?430:168)*u*dt, R=17*u;
+  for(const w of walls)w.x-=go; big-=go;
+  if(mode==='dash'){star.y+=(H*.5-star.y)*dt*4;
+    if(big<star.x+R){mode='boom';thud();if(!calm)for(let y=0;y<H;y+=38*u)for(let c=0;c<4;c++)rocks.push({x:big+c*46*u,y,h:(60+Math.random()*420)*u,v:(-420+Math.random()*320)*u,a:0,r:Math.random()*10-5,c:cols[(c+(y|0))%5]});setTimeout(finish,650)}
+    return}
+  star.v+=1080*u*dt;star.y+=star.v*dt;
+  if(star.y<R){star.y=R;star.v=0} if(star.y>floor()-R){star.y=floor()-R;star.v=-230*u}
+  for(const w of walls){const G=gap()/2,m=w.m*H,half=34*u;
+    if(!w.got&&w.x<star.x){w.got=true;$('got').children[count++].className='on';tone(659,.2,'triangle',.25);tone(988,.4,'triangle',.22,.09)}
+    if(Math.abs(w.x-star.x)<half+R*.75&&(star.y-R*.75<m-G||star.y+R*.75>m+G)&&!w.got)return bump()}
+  if(count===6&&walls[5-(6-walls.length)].x<star.x-60*u){mode='dash';tip('Now for the big wall!')}
 };
-$('bricks').onclick=e=>{const b=e.target.closest('.brick');if(b&&!timer){wake();knock(b)}};
-$('auto').onclick=()=>{wake();if(timer)return;$('auto').hidden=true;
-  const go=()=>{const left=[...document.querySelectorAll('.brick:not([data-x])')];if(!left.length)return;const n=hit;knock(left[Math.random()*left.length|0]);timer=setTimeout(go,beats[n]*480)};go()};
-let ends=[];
-const finish=()=>{$('wall').inert=true;ends=[
-  setTimeout(()=>{$('wall').classList.add('done');$('stage').classList.add('open')},1100),
-  setTimeout(()=>{$('stage').inert=false;$('big').focus({preventScroll:true});party();[523,659,784,1047].forEach((f,i)=>tone(f,1.2,'triangle',.2,i*.12));clap()},2500)]};
+const cols=['#b8443a','#c4523f','#a93a35','#bd4a45','#cb5d48'];
+const brick=(x,y,w,h,c)=>{k.fillStyle='#7c2a2b';k.fillRect(x,y,w,h);k.fillStyle=c;k.fillRect(x+1.5,y+1.5,w-3,h-3);k.fillStyle='#ffffff26';k.fillRect(x+1.5,y+1.5,w-3,3)};
+const stack=(x,y0,y1,n)=>{const bw=34*u,bh=24*u;k.save();k.beginPath();k.rect(x,y0,bw*n,y1-y0);k.clip();
+  for(let j=0,y=y0;y<y1;y+=bh,j++)for(let i=-(j%2)/2;i<n;i++)brick(x+i*bw*1,y,bw,bh,cols[(j*3+Math.ceil(i)*2)%5]);k.restore()};
+const spike=(r,inner)=>{k.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*inner:r;k.lineTo(Math.cos(a)*q,Math.sin(a)*q)}k.closePath()};
+const paint=()=>{
+  k.fillStyle='#0f7c7c';k.fillRect(0,0,W,H);
+  k.fillStyle='#ffffff17';for(const [a,b] of [[.12,.62],[.88,.38]]){const s=Math.sin(clock*.5+a*9)*.07;k.beginPath();k.moveTo(W*a-12,0);k.lineTo(W*a+12,0);k.lineTo(W*(b+s)+90*u,H);k.lineTo(W*(b+s)-90*u,H);k.fill()}
+  for(const w of walls){if(w.x<-60*u||w.x>W+60*u)continue;const G=gap()/2,m=w.m*H,L=w.x-34*u;
+    stack(L,0,m-G,2);stack(L,m+G,floor(),2);k.fillStyle='#ffe3dc';k.fillRect(L-5*u,m-G-9*u,78*u,9*u);k.fillRect(L-5*u,m+G,78*u,9*u);
+    if(!w.got){k.fillStyle='#ffe9a3';k.beginPath();k.arc(w.x,m,21*u,0,7);k.fill();k.fillStyle='#4c0820';k.font=`${25*u}px Limelight,Georgia,serif`;k.textAlign='center';k.textBaseline='middle';k.fillText(w.ch,w.x,m+1*u)}}
+  if(mode!=='boom'&&mode!=='off'&&big<W+20)stack(big,0,H,Math.ceil((W-big)/(34*u))+2);
+  k.fillStyle='#e9a27e';k.fillRect(0,floor(),W,H);k.fillStyle='#cf7f60';k.fillRect(0,floor()+14*u,W,H);
+  k.save();k.translate(star.x,star.y);k.rotate(mode==='dash'||mode==='boom'?clock*9:Math.max(-.35,Math.min(.5,star.v/(900*u))));
+  k.lineJoin='round';k.fillStyle='#fff';for(const d of [-1,1]){k.save();k.translate(d*17*u,2*u);k.rotate(d*(.35-wing*.9));k.beginPath();k.ellipse(d*10*u,0,14*u,7*u,0,0,7);k.fill();k.restore()}
+  spike(25*u,.56);k.fillStyle=k.strokeStyle='#ffd35c';k.lineWidth=6*u;k.stroke();k.fill();
+  k.fillStyle='#4c0820';k.beginPath();k.arc(-5.5*u,-1*u,2.3*u,0,7);k.arc(5.5*u,-1*u,2.3*u,0,7);k.fill();
+  k.strokeStyle='#4c0820';k.lineWidth=2*u;k.beginPath();k.arc(0,3*u,5*u,.25,2.9);k.stroke();
+  k.fillStyle='#a81c43';k.fillRect(-9*u,-39*u,18*u,17*u);k.fillStyle='#fff';k.fillRect(-9*u,-27*u,18*u,4*u);k.fillStyle='#a81c43';k.fillRect(-15*u,-23*u,30*u,4*u);
+  k.restore();
+  for(const b of rocks){k.save();k.translate(b.x,b.y);k.rotate(b.a);brick(-21*u,-13*u,42*u,26*u,b.c);k.restore()}
+};
+addEventListener('resize',()=>{if(mode==='off')return;const h=H;size();star.y*=H/h;star.x=Math.min(W*.27,300);if(mode==='fly'||mode==='wait'){mode='wait';place(star.x+300*u);tip('Ready?','Tap to carry on')}});
+let ended=false;
+const finish=()=>{if(ended)return;ended=true;hush();$('game').inert=true;$('game').classList.add('done');
+  setTimeout(()=>{mode='off';$('stage').classList.add('open')},450);
+  setTimeout(()=>{$('stage').inert=false;$('big').focus({preventScroll:true});party();[523,659,784,1047].forEach((f,i)=>tone(f,1.2,'triangle',.2,i*.12));clap()},1700)};
+$('skip').onclick=()=>{wake();finish()};
 
 // Ticket
-$('flip').onclick=()=>{const b=$('flip').classList.toggle('b');$('hint').textContent=b?'Tap to see your ticket again':'Tap the ticket to turn it over';
-  $('flip').setAttribute('aria-label',b?`Happy 45th birthday, Mum. ${MESSAGE} Love, Ejas, Amir and Sofia. Tap to turn back.`:front)};
-$('bow').onclick=()=>{wake();clap();party()};
-$('again').onclick=()=>{ends.forEach(clearTimeout);clearTimeout(timer);timer=0;hit=0;build();$('flip').classList.remove('b');$('flip').setAttribute('aria-label',front);$('hint').textContent='Tap the ticket to turn it over';
-  $('stage').classList.remove('open');$('stage').inert=true;$('wall').classList.remove('done');$('wall').inert=false;$('auto').hidden=false;$('lyric').textContent='Tap the bricks. They play a tune.'};
+$('flip').onclick=()=>{const b=$('flip').classList.toggle('b');if(b)party();$('hint').textContent=b?'Tap to see your ticket again':'Tap the ticket to turn it over';
+  $('flip').setAttribute('aria-label',b?`Happy 45th birthday, Mum. ${MESSAGE} With all our love, Ejas, Amir and Sofia. Tap to turn back.`:front)};
+$('again').onclick=()=>{ended=false;$('flip').classList.remove('b');$('flip').setAttribute('aria-label',front);$('hint').textContent='Tap the ticket to turn it over';
+  $('stage').classList.remove('open');$('stage').inert=true;wake();startGame()};
+
+// Email: opens the visitor's own email app with everything filled in
+const plain=h=>{const e=document.createElement('i');e.innerHTML=h;return e.textContent};
+const letter=()=>`Dear ${$('who').value.trim()||'Jelena'},
+
+Happy 45th birthday! You're going to see ${SHOW}
+${ABOUT}
+
+${DETAILS.map(d=>plain(d.join(': '))).join('\n')}
+
+${MESSAGE}
+
+With all our love,
+Ejas, Amir & Sofia
+
+Open your surprise again: https://kjql33.github.io/happy-birthday/`;
+$('mail').onclick=()=>{$('sent').textContent='';$('post').showModal()};
+$('shut').onclick=()=>$('post').close();
+$('form').onsubmit=e=>{e.preventDefault();
+  location.href=`mailto:${encodeURIComponent($('to').value.trim())}?subject=${encodeURIComponent('Your birthday ticket: '+SHOW)}&body=${encodeURIComponent(letter().replace(/\n/g,'\r\n'))}`;
+  $('sent').textContent='Your email is ready in your email app. Press send there. Nothing opened? Copy the text instead.'};
+$('copy').onclick=()=>navigator.clipboard.writeText(letter()).then(()=>$('sent').textContent='Copied. Paste it into an email or message.',()=>$('sent').textContent='Copying is blocked on this phone. A screenshot of the ticket works too.');
 
 // Confetti
 const c=$('c'),x=c.getContext('2d');let bits=[],raf=0;
@@ -210,7 +298,6 @@ const draw=()=>{x.clearRect(0,0,c.width,c.height);bits=bits.filter(b=>b.y<c.heig
 const party=()=>{if(calm)return;const q=Math.min(devicePixelRatio||1,2);c.width=innerWidth*q;c.height=innerHeight*q;
   for(let i=0;i<150;i++){const l=i%2;bits.push({x:l?0:c.width,y:c.height*.75,vx:(l?1:-1)*Math.random()*c.width*.02,vy:-c.height*(.008+Math.random()*.014),s:(7+Math.random()*7)*q,a:Math.random()*6,r:Math.random()*.2-.1,c:['#ffe9a3','#fff','#17a3a3','#ff8fa3','#ffc9bd'][i%5]})}
   if(!raf)draw()};
-build();
 }
 </script>
 </body>
