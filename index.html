@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Happy birthday Jelena</title>
-<meta name="claude:search" content="An interactive birthday card set at a theatre. Knock on the stage door, then fly a star through gaps in brick walls in a short skippable game, like Flappy Bird, while Happy Birthday plays. Velvet curtains open on a ticket for a night out at a musical, which turns over to a family message and can be emailed. Also known as a birthday surprise, gift reveal or e-card.">
+<meta name="claude:search" content="An interactive birthday card set at a theatre. Knock three times on the stage door and velvet curtains open on a ticket for a night out at a musical, while Happy Birthday plays. The ticket turns over to a family message and can be emailed. A small optional flying game, like Flappy Bird, sits in the corner. Also known as a birthday surprise, gift reveal or e-card.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#7d1231">
@@ -80,6 +80,7 @@ section{position:fixed;inset:0;overflow:hidden}
 .back{transform:rotateY(180deg);background:var(--teal);color:#fff;padding:28px 24px;justify-content:center;gap:16px;font-size:18px}
 .back h2{padding:0;font-size:31px}
 .back .names{display:block;border-top:2px solid #ffffff66;padding-top:16px}.names small{display:block;font-size:16px;margin-bottom:4px}.names b{display:block;font:400 clamp(27px,8.4vw,32px)/1.1 "Gochi Hand",cursive;white-space:nowrap}
+#mini{position:absolute;z-index:3;right:6px;bottom:max(0px,env(safe-area-inset-bottom));min-height:44px;padding:0 10px;font-size:13px;opacity:.75}#mini:hover{opacity:1}
 .acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 dialog{width:min(calc(100% - 32px),400px);max-height:calc(100% - 32px);overflow:auto;border:0;border-radius:20px;padding:24px;background:var(--blush);color:var(--deep)}
 dialog::backdrop{background:#2a0412cc}
@@ -91,6 +92,7 @@ dialog .acts{margin-top:18px}dialog .pill{background:var(--wine);color:#fff}dial
 #c{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 @media(max-width:400px){.pill{padding:10px 15px;font-size:16px}.acts,.bar{gap:9px}}
 @media(max-width:350px){.show{padding-left:18px;padding-right:18px}.stub{padding:0 18px;gap:8px}.stub small{font-size:13px}.stub strong{font-size:14.5px}.face h2{font-size:33px}.back h2{font-size:27px}#sub{font-size:15px}.back{font-size:17px}#tip small{font-size:16px}.bar .pill{padding:10px 12px;font-size:15px}}
+@media(max-height:660px){.show{padding-bottom:52px}}
 @media(max-height:620px){.sign svg{height:62px}.sign h1{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
@@ -126,8 +128,9 @@ dialog .acts{margin-top:18px}dialog .pill{background:var(--wine);color:#fff}dial
       </span>
     </button></div>
     <p id="hint">Tap the ticket to turn it over</p>
-    <div class="acts"><button class="pill" id="mail">Email me my ticket</button><button class="pill line" id="again">Play again</button></div>
+    <div class="acts"><button class="pill" id="mail">Email me my ticket</button><button class="pill line" id="again">Start again</button></div>
   </div>
+  <button id="mini">Mini game</button>
 </section>
 
 <dialog id="post" aria-labelledby="ph">
@@ -141,9 +144,9 @@ dialog .acts{margin-top:18px}dialog .pill{background:var(--wine);color:#fff}dial
   </form>
 </dialog>
 
-<section id="game" inert>
+<section id="game" class="done" inert>
   <button id="play" aria-label="Game. Tap, or press space, to fly the star through the gaps."><canvas id="g"></canvas><span id="got"></span><span id="tip"></span></button>
-  <div class="bar"><button class="pill" id="skip">Skip to my surprise</button><button class="pill line" id="mute" aria-pressed="false">Music off</button></div>
+  <div class="bar"><button class="pill" id="skip">Back to my ticket</button><button class="pill line" id="mute" aria-pressed="false">Music off</button></div>
 </section>
 
 <section id="street">
@@ -180,7 +183,7 @@ const N={G:392,A:440,B:493.88,C:523.25,D:587.33,E:659.25,F:698.46,H:783.99};
 const tune='GGAGCB'+'GGAGDC'+'GGHECBA'+'FFECDC', bass={2:131,5:98,8:98,11:131,14:131,18:175,21:131,23:98,24:131};
 const beats=[.75,.25,1,1,1,2,.75,.25,1,1,1,2,.75,.25,1,1,1,1,2,.75,.25,1,1,1,3];
 let song=0;
-const sing=(i=0)=>{const d=beats[i]*.42;tone(N[tune[i]],d+.35,'triangle',.2);tone(N[tune[i]]*2,.3,'sine',.05);if(bass[i])tone(bass[i],.7,'sine',.22);song=setTimeout(()=>sing((i+1)%25),d*1000)};
+const sing=(i=0,once)=>{const d=beats[i]*.42;tone(N[tune[i]],d+.35,'triangle',.2);tone(N[tune[i]]*2,.3,'sine',.05);if(bass[i])tone(bass[i],.7,'sine',.22);song=once&&i===24?0:setTimeout(()=>sing((i+1)%25,once),d*1000)};
 const hush=()=>{clearTimeout(song);song=0};
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume().catch(()=>{})});
 $('mute').onclick=()=>{quiet=!quiet;if(bus)bus.gain.value=quiet?0:1;$('mute').textContent=quiet?'Music on':'Music off'};
@@ -195,7 +198,7 @@ $('door').onclick=()=>{
   $('ask').textContent='Come in, superstar!';
   setTimeout(()=>{d.classList.remove('knock');d.classList.add('open')},300);
   setTimeout(()=>$('street').classList.add('in'),1000);
-  setTimeout(()=>{$('street').hidden=true;startGame()},2100);
+  setTimeout(()=>{$('street').hidden=true;reveal()},2100);
 };
 
 // Game: fly the star through six walls, then smash the last one
@@ -256,17 +259,21 @@ const paint=()=>{
   for(const b of rocks){k.save();k.translate(b.x,b.y);k.rotate(b.a);brick(-21*u,-13*u,42*u,26*u,b.c);k.restore()}
 };
 addEventListener('resize',()=>{if(mode==='off')return;const h=H;size();star.y*=H/h;star.x=Math.min(W*.27,300);if(mode==='fly'||mode==='wait'){mode='wait';place(star.x+300*u);tip('Ready?','Tap to carry on')}});
+const reveal=()=>{hush();$('stage').classList.add('open');sing(0,true);
+  setTimeout(()=>{$('stage').inert=false;$('big').focus({preventScroll:true});party()},1300)};
 let ended=false;
 const finish=()=>{if(ended)return;ended=true;hush();$('game').inert=true;$('game').classList.add('done');
-  setTimeout(()=>{mode='off';$('stage').classList.add('open')},450);
-  setTimeout(()=>{$('stage').inert=false;$('big').focus({preventScroll:true});party();[523,659,784,1047].forEach((f,i)=>tone(f,1.2,'triangle',.2,i*.12));clap()},1700)};
+  setTimeout(()=>{mode='off';reveal()},450)};
 $('skip').onclick=()=>{wake();finish()};
 
 // Ticket
 $('flip').onclick=()=>{const b=$('flip').classList.toggle('b');if(b)party();$('hint').textContent=b?'Tap to see your ticket again':'Tap the ticket to turn it over';
   $('flip').setAttribute('aria-label',b?`Happy 45th birthday, Mum. ${MESSAGE} With all our love, Ejas, Amir and Sofia. Tap to turn back.`:front)};
-$('again').onclick=()=>{ended=false;$('flip').classList.remove('b');$('flip').setAttribute('aria-label',front);$('hint').textContent='Tap the ticket to turn it over';
-  $('stage').classList.remove('open');$('stage').inert=true;wake();startGame()};
+const shutCurtain=()=>{hush();$('flip').classList.remove('b');$('flip').setAttribute('aria-label',front);$('hint').textContent='Tap the ticket to turn it over';
+  $('stage').classList.remove('open');$('stage').inert=true};
+$('again').onclick=()=>{shutCurtain();knocks=0;$('door').className='';document.querySelectorAll('.dots i').forEach(d=>d.className='');
+  $('ask').textContent='Knock three times on the stage door';$('street').classList.remove('in');$('street').hidden=false;$('door').focus()};
+$('mini').onclick=()=>{shutCurtain();ended=false;wake();startGame()};
 
 // Email: opens the visitor's own email app with everything filled in
 const plain=h=>{const e=document.createElement('i');e.innerHTML=h;return e.textContent};
